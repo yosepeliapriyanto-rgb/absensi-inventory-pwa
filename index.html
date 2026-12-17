@@ -4,53 +4,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tes Login Absensi</title>
+  <title>Tes Absensi Inventory</title>
 </head>
 <body>
-  <h2> TES LOGIN ABSENSI INVENTORY</h2>
+  <h2>TES ABSENSI INVENTORY</h2>
 
   <form id="formLogin">
-    <p>
-      <input id="username" placeholder="Username" required>
-    </p>
-    <p>
-      <input id="password" type="password" placeholder="Password" required>
-    </p>
-    <button type="submit">LOGIN</button>
+    <p><input id="username" placeholder="Username" required></p>
+    <p><input id="password" type="password" placeholder="Password" required></p>
+    <button type="submit">LOGIN & CEK STATUS</button>
   </form>
 
-  <pre id="hasil">Silakan masukkan akun untuk tes.</pre>
+  <pre id="hasil">Silakan login menggunakan akun TEST.</pre>
 
   <script>
+    const hasil = document.getElementById("hasil");
+
+    async function panggilAPI(data) {
+      const response = await fetch("/.netlify/functions/absensi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      return await response.json();
+    }
+
     document.getElementById("formLogin").addEventListener("submit", async function(e) {
       e.preventDefault();
-
-      const hasil = document.getElementById("hasil");
-      hasil.textContent = "Sedang memeriksa login...";
+      hasil.textContent = "Sedang login...";
 
       try {
-        const response = await fetch("/.netlify/functions/absensi", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "login",
-            username: document.getElementById("username").value,
-            password: document.getElementById("password").value
-          })
+        const login = await panggilAPI({
+          action: "login",
+          username: document.getElementById("username").value,
+          password: document.getElementById("password").value
         });
 
-        const data = await response.json();
-
-        if (data.success) {
-          hasil.textContent =
-            "LOGIN BERHASIL!\n\n" +
-            "Nama: " + data.user.nama + "\n" +
-            "Username: " + data.user.username + "\n" +
-            "Role: " + data.user.role + "\n" +
-            "NIK: " + data.user.nik;
-        } else {
-          hasil.textContent = "LOGIN GAGAL:\n" + data.message;
+        if (!login.success) {
+          hasil.textContent = "LOGIN GAGAL:\n" + login.message;
+          return;
         }
+
+        hasil.textContent = "LOGIN BERHASIL!\nMengambil status absensi...";
+
+        const status = await panggilAPI({
+          action: "getStatusHariIni",
+          token: login.token
+        });
+
+        if (status.success === false) {
+          hasil.textContent += "\n\nGAGAL CEK STATUS:\n" + status.message;
+          return;
+        }
+
+        hasil.textContent =
+          "LOGIN BERHASIL!\n\n" +
+          "Nama: " + login.user.nama + "\n" +
+          "Username: " + login.user.username + "\n" +
+          "Role: " + login.user.role + "\n" +
+          "NIK: " + login.user.nik + "\n\n" +
+          "STATUS ABSENSI HARI INI\n" +
+          "Sudah Masuk: " + (status.masuk ? "YA" : "BELUM") + "\n" +
+          "Sudah Pulang: " + (status.pulang ? "YA" : "BELUM") + "\n" +
+          "Jam Masuk: " + (status.jamMasuk || "-") + "\n" +
+          "Jam Pulang: " + (status.jamPulang || "-");
+
       } catch (error) {
         hasil.textContent = "Koneksi gagal. Silakan coba lagi.";
       }
