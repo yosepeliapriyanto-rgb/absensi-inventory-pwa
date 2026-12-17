@@ -4,31 +4,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tes API Absensi</title>
+  <title>Tes Login Absensi</title>
 </head>
 <body>
-  <h2>TES KONEKSI API ABSENSI</h2>
-  <button onclick="tesAPI()">TES KONEKSI</button>
-  <p id="hasil">Belum dites.</p>
+  <h2>TES LOGIN ABSENSI INVENTORY</h2>
+
+  <form id="formLogin">
+    <p>
+      <input id="username" placeholder="Username" required>
+    </p>
+    <p>
+      <input id="password" type="password" placeholder="Password" required>
+    </p>
+    <button type="submit">LOGIN</button>
+  </form>
+
+  <pre id="hasil">Silakan masukkan akun untuk tes.</pre>
 
   <script>
-    async function tesAPI() {
+    document.getElementById("formLogin").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
       const hasil = document.getElementById("hasil");
-      hasil.textContent = "Menghubungkan...";
+      hasil.textContent = "Sedang memeriksa login...";
 
       try {
         const response = await fetch("/.netlify/functions/absensi", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "ping" })
+          body: JSON.stringify({
+            action: "login",
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value
+          })
         });
 
         const data = await response.json();
-        hasil.textContent = JSON.stringify(data);
+
+        if (data.success) {
+          hasil.textContent =
+            "LOGIN BERHASIL!\n\n" +
+            "Nama: " + data.user.nama + "\n" +
+            "Username: " + data.user.username + "\n" +
+            "Role: " + data.user.role + "\n" +
+            "NIK: " + data.user.nik;
+        } else {
+          hasil.textContent = "LOGIN GAGAL:\n" + data.message;
+        }
       } catch (error) {
-        hasil.textContent = "GAGAL: " + error.message;
+        hasil.textContent = "Koneksi gagal. Silakan coba lagi.";
       }
-    }
+    });
   </script>
 </body>
 </html>
