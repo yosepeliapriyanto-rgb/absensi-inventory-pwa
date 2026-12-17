@@ -35,44 +35,48 @@
       hasil.textContent = "Sedang login...";
 
       try {
-        const login = await panggilAPI({
-          action: "login",
-          username: document.getElementById("username").value,
-          password: document.getElementById("password").value
-        });
+        
+const login = await panggilAPI({
+  action: "login",
+  args: [
+    document.getElementById("username").value.trim(),
+    document.getElementById("password").value
+  ]
+});
 
-        if (!login.success) {
-          hasil.textContent = "LOGIN GAGAL:\n" + login.message;
-          return;
-        }
+if (!login.success) {
+  hasil.textContent = "LOGIN GAGAL:\n" + login.message;
+  return;
+}
 
-        hasil.textContent = "LOGIN BERHASIL!\nMengambil status absensi...";
+hasil.textContent = "LOGIN BERHASIL!\nMengambil status absensi...";
 
-        const status = await panggilAPI({
-          action: "getStatusHariIni",
-          token: login.token
-        });
+const status = await panggilAPI({
+  action: "getStatusHariIni",
+  args: [login.token]
+});
 
-        if (status.success === false) {
-          hasil.textContent += "\n\nGAGAL CEK STATUS:\n" + status.message;
-          return;
-        }
+if (status.success === false) {
+  hasil.textContent += "\n\nGAGAL CEK STATUS:\n" + status.message;
+  return;
+}
 
-        hasil.textContent =
-          "LOGIN BERHASIL!\n\n" +
-          "Nama: " + login.user.nama + "\n" +
-          "Username: " + login.user.username + "\n" +
-          "Role: " + login.user.role + "\n" +
-          "NIK: " + login.user.nik + "\n\n" +
-          "STATUS ABSENSI HARI INI\n" +
-          "Sudah Masuk: " + (status.masuk ? "YA" : "BELUM") + "\n" +
-          "Sudah Pulang: " + (status.pulang ? "YA" : "BELUM") + "\n" +
-          "Jam Masuk: " + (status.jamMasuk || "-") + "\n" +
-          "Jam Pulang: " + (status.jamPulang || "-");
+hasil.textContent =
+  "LOGIN BERHASIL!\n\n" +
+  "Nama: " + login.user.nama + "\n" +
+  "Username: " + login.user.username + "\n" +
+  "Role: " + login.user.role + "\n" +
+  "NIK: " + login.user.nik + "\n\n" +
+  "STATUS ABSENSI HARI INI\n" +
+  "Sudah Masuk: " + (status.masuk ? "YA" : "BELUM") + "\n" +
+  "Sudah Pulang: " + (status.pulang ? "YA" : "BELUM") + "\n" +
+  "Jam Masuk: " + (status.jamMasuk || "-") + "\n" +
+  "Jam Pulang: " + (status.jamPulang || "-");
 
-      } catch (error) {
-        hasil.textContent = "Koneksi gagal. Silakan coba lagi.";
-      }
+} catch (error) {
+  hasil.textContent = "Koneksi gagal. Silakan coba lagi.";
+}
+
     });
   </script>
 </body>
