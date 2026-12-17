@@ -20,12 +20,19 @@
   <script>
     const hasil = document.getElementById("hasil");
 
-    async function panggilAPI(data) {
-      const response = await fetch("/.netlify/functions/absensi", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
+   
+async function panggilAPI(data) {
+  const response = await fetch("/.netlify/functions/absensi", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+  });
+
+  return await response.json();
+}
+
 
       return await response.json();
     }
