@@ -4,13 +4,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#123b32">
-  <meta name="description" content="Aplikasi Absensi Tim Inventory">
-  <title>Absensi Tim Inventory</title>
+
+  <meta name="theme-color" content="#064b32">
+  <meta name="description" content="Aplikasi Absensi Inventory MR DIY">
+
+  <title>Absensi Inventory MR DIY</title>
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
 </head>
+
 <body>
-  <h1>ABSENSI TIM INVENTORY</h1>
+  <h1>ABSENSI INVENTORY MR DIY</h1>
   <p>Aplikasi sedang dipersiapkan.</p>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js")
+          .then(() => console.log("PWA berhasil diaktifkan"))
+          .catch(error => console.error("PWA error:", error));
+      });
+    }
+  </script>
 </body>
 </html>
-
